@@ -22,7 +22,10 @@ Examples:
 import argparse
 import json
 import sys
+import os
 from pathlib import Path
+from datetime import datetime
+from urllib.parse import urlparse
 
 try:
     from playwright.sync_api import sync_playwright
@@ -32,6 +35,24 @@ except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "playwright"])
     subprocess.check_call([sys.executable, "-m", "playwright", "install", "chromium"])
     from playwright.sync_api import sync_playwright
+
+# 默认输出目录
+DEFAULT_OUTPUT_DIR = r"E:\ai-下载素材"
+
+def ensure_output_dir():
+    """确保输出目录存在"""
+    if not os.path.exists(DEFAULT_OUTPUT_DIR):
+        os.makedirs(DEFAULT_OUTPUT_DIR)
+        print(f"创建输出目录: {DEFAULT_OUTPUT_DIR}")
+    return DEFAULT_OUTPUT_DIR
+
+def generate_filename(url, file_type, extension):
+    """生成输出文件名"""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    domain = urlparse(url).netloc.replace("www.", "").split(".")[0]
+    # 清理域名中的特殊字符
+    domain = "".join(c for c in domain if c.isalnum() or c in ('-', '_'))
+    return f"{timestamp}_{domain}_{file_type}.{extension}"
 
 
 def scrape_page(url, selectors=None, needs_login=False, headless=False):
@@ -187,10 +208,16 @@ def main():
 
     # Save or print
     if args.output:
-        Path(args.output).write_text(output, encoding='utf-8')
-        print(f"Data saved to {args.output}")
+        output_path = args.output
     else:
-        print(output)
+        # 使用默认输出目录
+        output_dir = ensure_output_dir()
+        filename = generate_filename(args.url, 'data',
+                                     'json' if args.format == 'json' else 'md')
+        output_path = os.path.join(output_dir, filename)
+
+    Path(output_path).write_text(output, encoding='utf-8')
+    print(f"✅ 数据已保存到: {output_path}")
 
 
 if __name__ == '__main__':

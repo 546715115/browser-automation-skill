@@ -185,6 +185,39 @@ element = page.query_selector('.main-content')
 element.screenshot(path='element.png')
 ```
 
+## Output File Management
+
+### Default Output Directory
+
+All output files (screenshots, JSON data, CSV files) are automatically saved to:
+```
+E:\ai-下载素材
+```
+
+### File Naming Convention
+
+Files are automatically named using the format:
+```
+{timestamp}_{domain}_{type}.{ext}
+```
+
+Example:
+```
+20260430_143022_example.com_data.json
+20260430_143022_example.com_screenshot.png
+```
+
+### Custom Output Path
+
+You can override the default directory using the `--output` parameter:
+```bash
+python scrape.py https://example.com --output /custom/path/result.json
+```
+
+### Automatic Directory Creation
+
+If the output directory doesn't exist, it will be created automatically.
+
 ## Output Formats
 
 ### JSON Output
